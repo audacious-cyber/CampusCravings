@@ -114,6 +114,14 @@ function Login() {
             </Button>
           </div>
         )}
+        {import.meta.env.VITE_PUBLIC_DEMO_MODE === "true" && (
+          <div className="pay-panel">
+            <strong>Public demo ? fictional data only</strong>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              All visitors share these demo accounts and orders. Orders and staff changes are visible to other visitors and may be reset. Use fictional room and table labels. Do not enter personal information.
+            </p>
+          </div>
+        )}
         <p className="checkout-note">
           Demo credentials are checked by the local backend. This project is for a supervised local demonstration.
         </p>

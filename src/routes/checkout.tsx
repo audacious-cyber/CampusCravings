@@ -33,6 +33,7 @@ export const Route = createFileRoute("/checkout")({
 function Checkout() {
   const { cart, name, setName, submit, loaded, state } = useCampus();
   const navigate = useNavigate();
+  const publicDemo = import.meta.env.VITE_PUBLIC_DEMO_MODE === "true";
   const [error, setError] = useState("");
   const [placing, setPlacing] = useState(false);
   const [method, setMethod] = useState<PaymentMethod>("Counter");
@@ -106,27 +107,23 @@ const smartSwapSavings = originalSubtotal - subtotal;
                 setError("Enter your canteen table number.");
                 return;
               }
-              if (!normalizeIndianPhone(whatsapp)) {
-                setError("Enter a valid Indian WhatsApp number, e.g. +91 98765 43210.");
-                return;
-              }
-              if (!consent) {
-                setError("Please agree to receive your order confirmation on WhatsApp.");
-                return;
+              if (!publicDemo) {
+                if (!normalizeIndianPhone(whatsapp)) {
+                  setError("Enter a valid Indian WhatsApp number, e.g. +91 98765 43210.");
+                  return;
+                }
+                if (!consent) {
+                  setError("Please agree to receive your order confirmation on WhatsApp.");
+                  return;
+                }
               }
               setError("");
               setPlacing(true);
               try {
-                console.log("[CampusCravings table debug]", {
-                  fulfilment,
-                  serviceMode,
-                  tableNumber: tableNumber.trim(),
-                  submittedServiceMode: fulfilment === "Pickup" ? serviceMode : "Counter",
-                });
                 await submit({
-                  method,
-                  whatsapp,
-                  consent,
+                  method: publicDemo ? "Counter" : method,
+                  whatsapp: publicDemo ? "" : whatsapp,
+                  consent: publicDemo ? false : consent,
                   fulfilment,
                   room,
                   serviceMode: fulfilment === "Pickup" ? serviceMode : "Counter",
@@ -151,7 +148,8 @@ const smartSwapSavings = originalSubtotal - subtotal;
               id="student-name"
               required
               maxLength={60}
-              value={name}
+              value={publicDemo ? "Demo Student" : name}
+              disabled={publicDemo}
               onChange={(e) => setName(e.target.value)}
             />
             <fieldset className="pay-methods">
@@ -229,28 +227,33 @@ const smartSwapSavings = originalSubtotal - subtotal;
               </>
             )}
             <p className="text-[11px] text-muted-foreground mb-3">Estimated wait: 10–15 minutes · Demo estimate</p>
-            <label htmlFor="whatsapp">WhatsApp Number</label>
-            <input
-              id="whatsapp"
-              type="tel"
-              required
-              inputMode="tel"
-              autoComplete="tel"
-              placeholder="+91 XXXXX XXXXX"
-              maxLength={16}
-              value={whatsapp}
-              onChange={(e) => setWhatsapp(e.target.value)}
-            />
-            <label className="consent-check">
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-              />
-              <span>I agree to receive my order confirmation and e-receipt on WhatsApp.</span>
-            </label>
+            {!publicDemo && (
+              <>
+                <label htmlFor="whatsapp">WhatsApp Number</label>
+                <input
+                  id="whatsapp"
+                  type="tel"
+                  required
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="+91 XXXXX XXXXX"
+                  maxLength={16}
+                  value={whatsapp}
+                  onChange={(e) => setWhatsapp(e.target.value)}
+                />
+                <label className="consent-check">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                  />
+                  <span>I agree to receive my order confirmation and e-receipt on WhatsApp.</span>
+                </label>
+              </>
+            )}
             <fieldset className="pay-methods">
               <legend>Payment method</legend>
+              {!publicDemo && (
               <label className={`pay-option ${method === "UPI" ? "selected" : ""}`}>
                 <input
                   type="radio"
@@ -264,6 +267,7 @@ const smartSwapSavings = originalSubtotal - subtotal;
                   <p>Scan the QR after placing · Stays pending until staff verify</p>
                 </div>
               </label>
+              )}
               <label className={`pay-option ${method === "Counter" ? "selected" : ""}`}>
                 <input
                   type="radio"
@@ -279,8 +283,7 @@ const smartSwapSavings = originalSubtotal - subtotal;
               </label>
             </fieldset>
             <p className="demo-note">
-              <MessageCircle size={13} /> Prototype: the UPI QR is a demonstration QR and no
-              WhatsApp message is sent. Your receipt is saved in My Orders.
+              <MessageCircle size={13} /> Public demo: fictional orders only. WhatsApp and online payments are disabled. Do not enter personal information.
             </p>
             <div className="totals">
               <div className="totals">

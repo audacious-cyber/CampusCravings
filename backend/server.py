@@ -23,7 +23,9 @@ from urllib.parse import urlparse, unquote
 ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = Path(os.environ.get("CAMPUS_DB_PATH", ROOT / "backend" / "data" / "campuscravings.sqlite3"))
 HOST = os.environ.get("CAMPUS_API_HOST", "0.0.0.0")
-PORT = int(os.environ.get("CAMPUS_API_PORT", "4000"))
+PORT = int(os.environ.get("PORT", os.environ.get("CAMPUS_API_PORT", "4000")))
+PUBLIC_DEMO_MODE = os.environ.get("PUBLIC_DEMO_MODE", "false").lower() == "true"
+CORS_ORIGIN = os.environ.get("CAMPUS_CORS_ORIGIN", "*")
 SESSION_HOURS = 12
 
 MENU = [
@@ -407,7 +409,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Origin", CORS_ORIGIN)
         self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS")
         self.end_headers()
@@ -415,7 +417,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_OPTIONS(self) -> None:
         self.send_response(204)
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Origin", CORS_ORIGIN)
         self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS")
         self.send_header("Access-Control-Max-Age", "600")
@@ -528,17 +530,17 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(items, list) or not items:
             self.send_json(400, {"error": "Your cart is empty."})
             return
-        name = str(body.get("name", user["name"])).strip()[:60] or user["name"]
+        name = "Demo Student" if PUBLIC_DEMO_MODE else (str(body.get("name", user["name"])).strip()[:60] or user["name"])
         details = body.get("details") if isinstance(body.get("details"), dict) else {}
-        method = details.get("method")
+        method = "Counter" if PUBLIC_DEMO_MODE else details.get("method")
         fulfilment = details.get("fulfilment", "Pickup")
         room = str(details.get("room", "")).strip()[:30]
         service_mode = str(details.get("serviceMode", "Counter"))
         table_number = str(details.get("tableNumber", "")).strip()[:12]
         whatsapp_raw = re.sub(r"[\s-]", "", str(details.get("whatsapp", "")))
         phone_match = re.fullmatch(r"(?:\+91|91|0)?([6-9]\d{9})", whatsapp_raw)
-        phone = "+91" + phone_match.group(1) if phone_match else ""
-        consent = details.get("consent") is True
+        phone = "" if PUBLIC_DEMO_MODE else ("+91" + phone_match.group(1) if phone_match else "")
+        consent = False if PUBLIC_DEMO_MODE else details.get("consent") is True
         if method not in ("UPI", "Counter"):
             self.send_json(400, {"error": "Choose a valid payment method."})
             return
@@ -559,12 +561,13 @@ class Handler(BaseHTTPRequestHandler):
 
         if service_mode != "Table":
             table_number = ""
-        if not phone:
-            self.send_json(400, {"error": "Enter a valid Indian WhatsApp number."})
-            return
-        if not consent:
-            self.send_json(400, {"error": "WhatsApp consent is required for this prototype checkout."})
-            return
+        if not PUBLIC_DEMO_MODE:
+            if not phone:
+                self.send_json(400, {"error": "Enter a valid Indian WhatsApp number."})
+                return
+            if not consent:
+                self.send_json(400, {"error": "WhatsApp consent is required for this prototype checkout."})
+                return
         if fulfilment == "Delivery" and not room:
             self.send_json(400, {"error": "Room number is required for room delivery."})
             return
