@@ -740,7 +740,7 @@ class Handler(BaseHTTPRequestHandler):
             status_match = re.fullmatch(r"/api/orders/(\d+)/status", parsed.path)
             if status_match:
                 token = int(status_match.group(1))
-                row = con.execute("SELECT status,fulfilment FROM orders WHERE token=?", (token,)).fetchone()
+                row = con.execute("SELECT status,fulfilment,service_mode FROM orders WHERE token=?", (token,)).fetchone()
                 if not row:
                     self.send_json(404, {"error": "Order not found."})
                     return
