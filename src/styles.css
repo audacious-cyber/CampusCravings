@@ -1815,3 +1815,173 @@
 .wait-time-box.is-ready > strong {
   color: var(--success);
 }
+/* ---------- CampusCravings: Premium motion pass ---------- */
+
+@keyframes cc-hero-image {
+  from {
+    transform: scale(1.055);
+    opacity: 0.75;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes cc-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cc-sticker-in {
+  from {
+    opacity: 0;
+    transform: rotate(12deg) scale(0.78);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(12deg) scale(1);
+  }
+}
+
+@keyframes cc-benefit-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cc-cart-line-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Landing page entrance */
+.hero-photo {
+  animation: cc-hero-image 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero-content > * {
+  animation: cc-rise-in 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero-content > :nth-child(1) {
+  animation-delay: 0.12s;
+}
+
+.hero-content > :nth-child(2) {
+  animation-delay: 0.22s;
+}
+
+.hero-content > :nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+.hero-content > :nth-child(4) {
+  animation-delay: 0.42s;
+}
+
+.hero-content > :nth-child(5) {
+  animation-delay: 0.52s;
+}
+
+.hero-sticker {
+  animation: cc-sticker-in 0.7s 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Benefits entrance */
+.benefit {
+  animation: cc-benefit-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.benefit:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.benefit:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+/* Food-card interaction refinement */
+.food-card {
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+@media (hover: hover) {
+  .food-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px color-mix(in oklab, var(--foreground) 9%, transparent);
+  }
+
+  .hero-sticker:hover {
+    filter: brightness(1.08);
+  }
+}
+
+/* Buttons and controls */
+.hero-actions a,
+.add-button,
+.cart-button,
+.quantity-control button,
+.orders-filter-button {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .hero-actions a:hover,
+  .add-button:hover,
+  .quantity-control button:hover,
+  .orders-filter-button:hover {
+    transform: translateY(-2px);
+  }
+
+  .cart-button:hover {
+    transform: scale(1.06);
+  }
+}
+
+.hero-actions a:active,
+.add-button:active,
+.cart-button:active,
+.quantity-control button:active,
+.orders-filter-button:active {
+  transform: scale(0.97);
+}
+
+/* Cart item entrance */
+.cart-line {
+  animation: cc-cart-line-in 0.3s ease-out both;
+}
+
+/* Keep keyboard focus clearly visible */
+.hero-actions a:focus-visible,
+.add-button:focus-visible,
+.cart-button:focus-visible,
+.quantity-control button:focus-visible,
+.orders-filter-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
