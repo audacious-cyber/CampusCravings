@@ -142,6 +142,9 @@ def insert_order(
             (token, line["id"], line["name"], line["quantity"], line["price"]),
         )
 
+
+
+def seed_orders(con: sqlite3.Connection) -> None:
     insert_order(con, 127, "Aarav Sharma", [("burger", 1), ("coffee", 1)], "Preparing", 4, "UPI", "Successful", reference="DEMO-VERIFIED-SEED")
     insert_order(con, 126, "Ishita Patel", [("biryani", 2)], "Received", 6, "Counter", "PayAtCounter", room="B-214")
     insert_order(con, 125, "Kabir Mehta", [("dosa", 1), ("chai", 2)], "Ready", 10, "Counter", "PayAtCounter")
